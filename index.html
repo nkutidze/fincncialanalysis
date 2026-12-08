@@ -401,9 +401,10 @@ function backupBanner(){
   var d=Math.floor((Date.now()-last)/DAY);
   return '<div class="banner"><span class="grow">'+(S.lastBackup?'ბოლო ასლი '+d+' დღის წინ გააკეთე.':'ასლი ჯერ არ გაგიკეთებია.')+' შეინახე, რომ მონაცემები არ დაგეკარგოს.</span><button data-act="exportfile">ასლის შენახვა</button><button data-act="snooze" style="color:var(--muted)">მოგვიანებით</button></div>';
 }
-function daysList(){
+function daysList(over){
   var q=(ui.q||'').trim().toLowerCase(),src;
-  if(q){src=S.expenses.filter(function(e){var cn=e.type==='in'?'შემოსავალი':cat(e.cat).n;return (e.note||'').toLowerCase().indexOf(q)>=0||cn.toLowerCase().indexOf(q)>=0||String(e.amt).indexOf(q)>=0})}
+  if(over)src=over;
+  else if(q){src=S.expenses.filter(function(e){var cn=e.type==='in'?'შემოსავალი':cat(e.cat).n;return (e.note||'').toLowerCase().indexOf(q)>=0||cn.toLowerCase().indexOf(q)>=0||String(e.amt).indexOf(q)>=0})}
   else src=monthAll(ui.month);
   src=src.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1)});
   if(!src.length)return q?'<div class="card empty"><b>ვერაფერი მოიძებნა</b>სცადე სხვა სიტყვა.</div>':'<div class="card empty"><b>ამ თვეში ჩანაწერი არ არის</b>დააჭირე ლურჯ ღილაკს და დაამატე ხარჯი.</div>';
@@ -426,6 +427,14 @@ function daysList(){
   });
   return h;
 }
+function monthBlock(){
+  var q=(ui.q||'').trim(),all=monthAll(ui.month);
+  if(q||!all.length||ui.month!==curMonth)return daysList();
+  var td=all.filter(function(e){return e.date===todayStr}),ot=all.filter(function(e){return e.date!==todayStr}),op=!!ui.monthOpen;
+  var h=td.length?daysList(td):'<div class="section"><div class="card empty"><b>დღეს ჩანაწერი არ არის</b></div></div>';
+  if(!ot.length)return h;
+  return h+'<div class="section"><button class="card row" data-act="monthtoggle" aria-expanded="'+op+'"><span class="grow"><div class="t">სხვა დღეების ტრანზაქციები</div><div class="sub num">'+ot.length+' ჩანაწერი</div></span>'+chev(op,'m_chev')+'</button></div><div class="xp'+(op?' open':'')+'" id="mlist"><div>'+daysList(ot)+'</div></div>';
+}
 function vDays(){
   var q=(ui.q||'').trim(),all=monthAll(ui.month),list=all.filter(function(e){return e.type!=='in'});
   var open=!!ui.searchOpen||!!q;
@@ -440,7 +449,7 @@ function vDays(){
       '<div class="card" style="padding:16px;min-width:0"><div style="font-size:13px;color:var(--muted)">'+dayK+'</div><div class="num" style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-count="'+dayV+'">'+money(dayV)+'</div></div>'+
       '<div class="card" style="padding:16px;min-width:0"><div style="font-size:13px;color:var(--muted)">თვეში დახარჯული</div><div class="num" style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-count="'+sum(list)+'">'+money(sum(list))+'</div></div></div>';
   }
-  return h+(ui.month===curMonth?dailyCard():'')+'</div><div id="dayslist">'+daysList()+'</div>';
+  return h+(ui.month===curMonth?dailyCard():'')+'</div><div id="dayslist">'+monthBlock()+'</div>';
 }
 
 function shortNum(v){return Math.round(v).toLocaleString('en-US').replace(/,/g,' ')}
@@ -498,7 +507,7 @@ function incomeHtml(){
   h+='<div class="section"><div class="card"><div class="hero"><div class="k">შემოსავალი'+(qa?' · „'+esc((ui.incQ||'').trim())+'“':'')+' · '+mLabel(ui.month)+'</div><div class="big num" style="color:var(--good)" data-count="'+cur+'">'+money(cur)+'</div>'+
     '<div class="sub">'+(prev>0?'წინა თვესთან '+(dlt>0?'+':dlt<0?'−':'')+money(Math.abs(dlt)):'წინა თვეში ამ წყაროდან შემოსავალი არ არის')+'</div></div>'+
     '<div class="stats" style="grid-template-columns:1fr 1fr"><div><b class="num">'+money(Math.round(avg))+'</b><span>საშუალოდ თვეში</span></div><div><b class="num">'+money(best)+'</b><span>საუკეთესო თვე</span></div></div></div></div>';
-  h+='<div class="section"><h2>შემოსავლის დინამიკა · გადაფურცლე</h2><div class="card" style="padding:12px 0 8px">'+barChart(vals,'var(--good)')+'</div></div>';
+  h+='<div class="section"><div class="card" style="padding:12px 0 8px">'+barChart(vals,'var(--good)')+'</div></div>';
   var yr={};S.expenses.forEach(function(e){if(e.type==='in'&&incMatch(e)){var y=e.date.slice(0,4),o=yr[y]||(yr[y]={t:0,m:{}});o.t+=e.amt;o.m[e.date.slice(0,7)]=1}});
   var ys=Object.keys(yr).sort().reverse();
   if(ys.length){h+='<div class="section"><h2>წლიური ჯამი</h2><div class="card">';ys.forEach(function(y){var o=yr[y],n=Object.keys(o.m).length;h+='<div class="row"><span class="grow"><div class="t">'+y+(y===curMonth.slice(0,4)?' · მიმდინარე':'')+'</div><div class="sub num">'+n+' თვე · საშუალოდ '+money(Math.round(o.t/n))+' თვეში</div></span><span class="amt num" style="color:var(--good)">'+money(o.t)+'</span></div>'});h+='</div></div>'}
@@ -545,6 +554,16 @@ function dailyCard(){
   }
   return h;
 }
+function merchDetail(cid,list,pl){
+  var cur={},prv={},cnt={},nm={},keys=[];
+  function reg(e){var n=(e.note||'').trim()||'უსათაურო',k=n.toUpperCase();if(!(k in nm)){nm[k]=n;cur[k]=0;cnt[k]=0;prv[k]=0;keys.push(k)}return k}
+  list.forEach(function(e){if(e.cat!==cid)return;var k=reg(e);cur[k]+=eff(e);cnt[k]++});
+  pl.forEach(function(e){if(e.cat!==cid)return;var k=reg(e);prv[k]+=eff(e)});
+  keys.sort(function(a,b){return cur[b]-cur[a]||prv[b]-prv[a]});
+  if(!keys.length)return '';
+  return '<div style="padding:2px 16px 12px 68px">'+keys.map(function(k){return '<div style="display:flex;gap:12px;align-items:baseline;padding:6px 0"><span class="grow"><div>'+esc(nm[k])+'</div><div class="sub num">'+(cnt[k]?cnt[k]+' ჩანაწერი':'ამ თვეში არა')+(prv[k]?' · წინა თვეში '+money(prv[k]):'')+'</div></span><span class="num" style="font-weight:600">'+money(cur[k])+'</span></div>'}).join('')+'</div>';
+}
+function chev(open,id){return '<span'+(id?' id="'+id+'"':'')+' aria-hidden="true" style="font-size:11px;color:var(--muted);transition:transform .2s;display:inline-block;transform:rotate('+(open?180:0)+'deg)">▾</span>'}
 function vSum(){
   var list=monthExp(ui.month),spent=sum(list),inc=sum(monthInc(ui.month)),left=inc-spent,cc=byCat(list);
   var isCur=ui.month===curMonth,p=ui.month.split('-'),dim=new Date(+p[0],+p[1],0).getDate();
@@ -566,7 +585,7 @@ function vSum(){
     CATS.forEach(function(c){var d=(cc[c.id]||0)-(pc[c.id]||0);if(Math.abs(d)>=1)crow.push({c:c,d:d})});
     crow.sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d)});
     h+='<div class="section"><h2>წინა თვესთან შედარება</h2><div class="card"><div class="row" style="display:block"><div class="num" style="font-size:28px;font-weight:700;letter-spacing:-.02em;color:'+(dlt>0?'var(--bad)':'var(--good)')+'">'+(dlt>0?'+':dlt<0?'−':'')+money(Math.abs(dlt))+'</div><div class="sub num">'+(isCur?'წინა თვის იმავე დღემდე':'წინა თვე')+' ('+money(pt)+') · '+(dlt>0?'მეტი':'ნაკლები')+' ხარჯი, '+Math.round(Math.abs(dlt)/pt*100)+'%</div></div>';
-    crow.slice(0,4).forEach(function(r){h+='<div class="row">'+badge(r.c)+'<span class="grow t">'+r.c.n+'</span><span class="amt num" style="color:'+(r.d>0?'var(--bad)':'var(--good)')+'">'+(r.d>0?'+':'−')+money(Math.abs(r.d))+'</span></div>'});
+    crow.slice(0,4).forEach(function(r){var ok='cmp:'+r.c.id,op=ui.mOpen===ok;h+='<div class="row" data-act="mcat" data-k="'+ok+'" style="cursor:pointer">'+badge(r.c)+'<span class="grow t">'+r.c.n+' '+chev(op)+'</span><span class="amt num" style="color:'+(r.d>0?'var(--bad)':'var(--good)')+'">'+(r.d>0?'+':'−')+money(Math.abs(r.d))+'</span></div>'+(op?merchDetail(r.c.id,list,pl):'')});
     h+='</div></div>';
   }
   h+='<div class="section"><h2>კატეგორიების მიხედვით</h2><div class="card">';
@@ -574,9 +593,9 @@ function vSum(){
   CATS.slice().sort(function(a,b){return (cc[b.id]||0)-(cc[a.id]||0)}).forEach(function(c){
     var v=cc[c.id]||0,lim=0;if(!v&&!lim)return;any=true;
     var pct=lim?Math.min(100,v/lim*100):(spent?v/spent*100:0),over=lim&&v>lim;
-    h+='<div class="row" style="align-items:stretch;flex-direction:column;gap:0"><div style="display:flex;align-items:center;gap:12px">'+badge(c)+'<span class="grow t">'+c.n+'</span>'+(over?'<span class="pill over">გადაჭარბება</span>':'')+'<span class="amt num">'+money(v)+'</span></div>'+
+    var ck='cat:'+c.id,cop=ui.mOpen===ck;h+='<div class="row" data-act="mcat" data-k="'+ck+'" style="align-items:stretch;flex-direction:column;gap:0;cursor:pointer"><div style="display:flex;align-items:center;gap:12px">'+badge(c)+'<span class="grow t">'+c.n+' '+chev(cop)+'</span>'+(over?'<span class="pill over">გადაჭარბება</span>':'')+'<span class="amt num">'+money(v)+'</span></div>'+
       '<div class="catbar"><i style="width:'+pct+'%;background:'+(over?'var(--bad)':c.c)+'"></i></div>'+
-      '<div class="sub num" style="margin-top:4px">'+[(inc>0?'<span style="color:var(--fg);font-weight:600">შემოსავლის '+pctStr(v/inc*100)+'%</span>':''),cmpTag(v,pcm?pcm[c.id]:0,!!pcm).replace(/^ · /,'')].filter(Boolean).join(' · ')+'</div></div>';
+      '<div class="sub num" style="margin-top:4px">'+[(inc>0?'<span style="color:var(--fg);font-weight:600">შემოსავლის '+pctStr(v/inc*100)+'%</span>':''),cmpTag(v,pcm?pcm[c.id]:0,!!pcm).replace(/^ · /,'')].filter(Boolean).join(' · ')+'</div></div>'+(cop?merchDetail(c.id,list,pl):'');
   });
   if(!any)h+='<div class="empty">მონაცემები ჯერ არ არის</div>';
   return h+'</div></div>';
@@ -745,7 +764,7 @@ function vLoans(){
   var loans=S.loans||[];
   var h='<div class="sub" style="margin:0 0 16px">დანაზოგიდან აღებული თანხა და მისი დაბრუნება.</div>'+banner();
   var newBtn='<button class="btn plain" data-act="newLoan" style="box-shadow:var(--shadow)">+ ახალი სესხი</button>';
-  if(!loans.length)return h+'<div class="card empty"><b>სესხი ჯერ არ გაქვს</b>დაამატე აღებული თანხა და ჩარიცხვები ავტომატურად გამოჩნდება ხარჯებში.</div><div style="height:16px"></div>'+newBtn;
+  if(!loans.length)return h+'<div class="card empty" style="margin-bottom:16px"><b>სესხი ჯერ არ გაქვს</b>დაამატე აღებული თანხა და ჩარიცხვები ავტომატურად გამოჩნდება ხარჯებში.</div>'+newBtn;
   var totAll=0,totPaid=0,totRem=0,totMonthly=0,totDue=0;
   var sts=loans.map(function(l){var st=loanStats(l);totAll+=l.total;totPaid+=st.paid;totRem+=st.rem;if(st.rem>0){totMonthly+=st.monthly;totDue+=st.due}return st});
   h+='<div class="section"><div class="card"><div class="hero"><div class="k">დასაბრუნებელია</div><div class="big num" data-count="'+totRem+'">'+money(totRem)+'</div><div class="track"><i style="width:'+(totAll?Math.min(100,totPaid/totAll*100):0)+'%;background:var(--good)"></i></div><div class="cap"><span class="num">დაბრუნებულია '+money(totPaid)+'</span><span class="num">სულ '+money(totAll)+'</span></div></div>'+(totRem>0?'<div class="stats" style="grid-template-columns:1fr"><div><b class="num">'+money(totDue)+'</b><span>ამ თვეში დარჩა გადასახდელი</span></div></div>':'')+'</div></div>';
@@ -1005,6 +1024,7 @@ document.addEventListener('click',function(ev){
     var bm=(blast||todayStr).slice(0,7);ui.month=bm<=curMonth?bm:curMonth;
     ui.ls=null;ui.tab='days';ui.anim='tab';save();render();toast('დაემატა '+bsel.length+' ჩანაწერი');
   }
+  else if(a==='mcat'){ui.mOpen=ui.mOpen===t.dataset.k?null:t.dataset.k;var msy=window.scrollY;render();window.scrollTo(0,msy)}
   else if(a==='togglesearch'){
     if(ui.searchOpen||(ui.q||'').trim()){ui.searchOpen=false;ui.q=''}
     else{ui.searchOpen=true;ui.focusQ=true}
@@ -1014,7 +1034,8 @@ document.addEventListener('click',function(ev){
   else if(a==='sumview'){if((ui.sumView||'out')!==t.dataset.v){ui.sumView=t.dataset.v;ui.chartScroll=undefined;render()}}
   else if(a==='pickmonth'){if(t.dataset.m!==ui.month){var pcs=document.querySelector('.chartscroll');ui.chartScroll=pcs?pcs.scrollLeft:undefined;ui.month=t.dataset.m;render()}}
   else if(a==='incsrc'){var iks=incKeys(),ii=+t.dataset.i;ui.incQ='';ui.incSrc=ii<0?'ALL':iks[ii];var ics=document.querySelector('.chartscroll');ui.chartScroll=ics?ics.scrollLeft:undefined;render()}
-  else if(a==='dailytoggle'){ui.dailyOpen=!ui.dailyOpen;var dx=document.getElementById('dc_info');if(dx)dx.classList.toggle('open',ui.dailyOpen);var dv=document.getElementById('dc_chev');if(dv)dv.style.transform='rotate('+(ui.dailyOpen?180:0)+'deg)'}
+  else if(a==='dailytoggle'){ui.dailyOpen=!ui.dailyOpen;var dx=document.getElementById('dc_info');if(dx)dx.classList.toggle('open',ui.dailyOpen);var dv=document.getElementById('dc_chev');if(dv)dv.style.transform='rotate('+(ui.dailyOpen?180:0)+'deg)';var dt=document.getElementById('dc_today');if(dt)dt.classList.toggle('open',ui.dailyOpen)}
+  else if(a==='monthtoggle'){ui.monthOpen=!ui.monthOpen;var ml=document.getElementById('mlist');if(ml)ml.classList.toggle('open',ui.monthOpen);var mc=document.getElementById('m_chev');if(mc)mc.style.transform='rotate('+(ui.monthOpen?180:0)+'deg)';t.setAttribute('aria-expanded',String(!!ui.monthOpen))}
   else if(a==='dailyfilter'){ui.dailyFilter=!ui.dailyFilter;var dy=document.getElementById('dc_cats');if(dy)dy.classList.toggle('open',ui.dailyFilter);t.setAttribute('aria-pressed',String(!!ui.dailyFilter))}
   else if(a==='dailycat'){ui.dailyCat=t.dataset.cat||null;ui.dailyFilter=false;var dz=document.getElementById('dc_cats');if(dz)dz.classList.remove('open');setTimeout(render,280)}
   else if(a==='quick'){var qi=quickList()[+t.dataset.i];if(qi){readSheet();var qe=ui.sheet.e;qe.note=qi.note;qe.cat=qi.cat;qe.amt=qi.amt;qe.type='out';render()}}
@@ -1108,7 +1129,7 @@ document.addEventListener('keydown',function(ev){
 document.addEventListener('input',function(ev){
   if(ev.target.id==='q'){
     ui.q=ev.target.value;var on=!!ui.q.trim();
-    var ql=document.getElementById('dayslist');if(ql)ql.innerHTML=daysList();
+    var ql=document.getElementById('dayslist');if(ql)ql.innerHTML=monthBlock();
     var qm=document.querySelector('#app .monthpill');if(qm)qm.hidden=on;
     var qc=document.getElementById('daycards');if(qc)qc.hidden=on;
     return;
