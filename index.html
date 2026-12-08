@@ -244,6 +244,7 @@ body{padding-top:14px;padding-block-end:130px}
 .tab{border-radius:0;background:none;padding:4px 0}
 .tab[aria-selected="true"]{background:none;color:var(--accent)}
 .fab{border-radius:50%;width:56px;height:56px;bottom:calc(88px + env(safe-area-inset-bottom,0px));box-shadow:0 10px 22px -6px color-mix(in srgb,var(--accent) 60%,transparent)}
+details>summary{padding:14px 16px;font-weight:600;cursor:pointer;border-top:.5px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -271,7 +272,8 @@ var TABS=[
  {id:'days',n:'ხარჯები',i:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>'},
  {id:'sum',n:'მიმოხილვა',i:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'},
  {id:'loans',n:'სესხები',i:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>'},
- {id:'plan',n:'გეგმა',i:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/>'}];
+ {id:'mort',n:'იპოთეკა',i:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'},
+ {id:'plan',hide:1,n:'მეტი',i:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3"/>'}];
 
 function pad(n){return n<10?'0'+n:''+n}
 function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -355,7 +357,7 @@ function banner(){
 }
 
 
-function applyRecurring(){
+function applyRecurring(){return;
   var changed=false;
   (S.recurring||[]).forEach(function(r){
     r.done=r.done||[];
@@ -427,7 +429,7 @@ function daysList(){
 function vDays(){
   var q=(ui.q||'').trim(),all=monthAll(ui.month),list=all.filter(function(e){return e.type!=='in'});
   var open=!!ui.searchOpen||!!q;
-  var h='<div class="titlerow"><div class="titlegroup">'+monthNav()+'<button class="iconbtn" data-act="togglesearch" aria-label="ძებნა" aria-pressed="'+open+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>'+
+  var h='<div class="titlerow"><button class="iconbtn" data-tab="plan" aria-label="მეტი" style="margin-top:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><div class="titlegroup">'+monthNav()+'<button class="iconbtn" data-act="togglesearch" aria-label="ძებნა" aria-pressed="'+open+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></div>'+
     (open?'<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ძებნა" value="'+esc(ui.q||'')+'" aria-label="ძებნა"></div>':'')+
     '<div id="daycards"'+(q?' hidden':'')+'>'+banner()+backupBanner();
   if(all.length){
@@ -495,7 +497,7 @@ function incomeHtml(){
   var h='<div class="pin" style="justify-content:flex-start;width:100%;box-sizing:border-box;margin-bottom:12px"><input id="inc_q" type="search" placeholder="ძებნა სახელით (მაგ. შორენა)" aria-label="შემოსავლის ძებნა სახელით" value="'+esc(ui.incQ||'')+'" style="width:100%;text-align:left"></div><div class="quick" style="padding:0 0 14px;margin:0">'+chips+'</div>';
   h+='<div class="section"><div class="card"><div class="hero"><div class="k">შემოსავალი'+(qa?' · „'+esc((ui.incQ||'').trim())+'“':'')+' · '+mLabel(ui.month)+'</div><div class="big num" style="color:var(--good)" data-count="'+cur+'">'+money(cur)+'</div>'+
     '<div class="sub">'+(prev>0?'წინა თვესთან '+(dlt>0?'+':dlt<0?'−':'')+money(Math.abs(dlt)):'წინა თვეში ამ წყაროდან შემოსავალი არ არის')+'</div></div>'+
-    '<div class="stats"><div><b class="num">'+money(Math.round(avg))+'</b><span>საშუალოდ თვეში</span></div><div><b class="num">'+money(best)+'</b><span>საუკეთესო თვე</span></div><div><b class="num">'+(kept===null?'—':kept+'%')+'</b><span>რჩება ხარჯის შემდეგ</span></div></div></div></div>';
+    '<div class="stats" style="grid-template-columns:1fr 1fr"><div><b class="num">'+money(Math.round(avg))+'</b><span>საშუალოდ თვეში</span></div><div><b class="num">'+money(best)+'</b><span>საუკეთესო თვე</span></div></div></div></div>';
   h+='<div class="section"><h2>შემოსავლის დინამიკა · გადაფურცლე</h2><div class="card" style="padding:12px 0 8px">'+barChart(vals,'var(--good)')+'</div></div>';
   var yr={};S.expenses.forEach(function(e){if(e.type==='in'&&incMatch(e)){var y=e.date.slice(0,4),o=yr[y]||(yr[y]={t:0,m:{}});o.t+=e.amt;o.m[e.date.slice(0,7)]=1}});
   var ys=Object.keys(yr).sort().reverse();
@@ -548,7 +550,7 @@ function vSum(){
   var isCur=ui.month===curMonth,p=ui.month.split('-'),dim=new Date(+p[0],+p[1],0).getDate();
   var elapsed=isCur?now.getDate():(ui.month<curMonth?dim:0);
   var avg=elapsed?spent/elapsed:0,proj=isCur?avg*dim:spent;
-  var h='<div class="titlerow"><div class="titlegroup">'+monthNav()+'</div></div>'+segHtml()+banner();
+  var h='<div class="titlerow"><button class="iconbtn" data-tab="plan" aria-label="მეტი" style="margin-top:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><div class="titlegroup">'+monthNav()+'</div></div>'+segHtml()+banner();
   if(ui.sumView==='in')return h+incomeHtml();
   var seg='';CATS.forEach(function(c){if(cc[c.id]){seg+='<i style="width:'+(spent?cc[c.id]/spent*100:0)+'%;background:'+c.c+'"></i>'}});
   h+='<div class="section"><div class="card"><div class="hero"><div class="k">დარჩენილი</div><div class="big num'+(left<0?' neg':'')+'" data-count="'+left+'">'+money(left)+'</div>'+
@@ -574,15 +576,14 @@ function vSum(){
     var pct=lim?Math.min(100,v/lim*100):(spent?v/spent*100:0),over=lim&&v>lim;
     h+='<div class="row" style="align-items:stretch;flex-direction:column;gap:0"><div style="display:flex;align-items:center;gap:12px">'+badge(c)+'<span class="grow t">'+c.n+'</span>'+(over?'<span class="pill over">გადაჭარბება</span>':'')+'<span class="amt num">'+money(v)+'</span></div>'+
       '<div class="catbar"><i style="width:'+pct+'%;background:'+(over?'var(--bad)':c.c)+'"></i></div>'+
-      '<div class="sub num" style="margin-top:4px">'+(lim?'ლიმიტი '+money(lim)+' · '+(lim-v>=0?'დარჩა '+money(lim-v):'ზედმეტია '+money(v-lim)):Math.round(spent?v/spent*100:0)+'% ხარჯიდან')+(inc>0?' · <span style="color:var(--fg);font-weight:600">'+pctStr(v/inc*100)+'% შემოსავლიდან</span>':'')+cmpTag(v,pcm?pcm[c.id]:0,!!pcm)+'</div></div>';
+      '<div class="sub num" style="margin-top:4px">'+[(inc>0?'<span style="color:var(--fg);font-weight:600">შემოსავლის '+pctStr(v/inc*100)+'%</span>':''),cmpTag(v,pcm?pcm[c.id]:0,!!pcm).replace(/^ · /,'')].filter(Boolean).join(' · ')+'</div></div>';
   });
   if(!any)h+='<div class="empty">მონაცემები ჯერ არ არის</div>';
   return h+'</div></div>';
 }
 
 function vPlan(){
-  var h='<div class="sub" style="margin:0 0 16px">განმეორებადი ხარჯები, ბანკის ამონაწერი და მონაცემები. შემოსავალი ჩაწერე ხარჯის ფანჯარაში, კატეგორიაში „შემოსავალი“.</div>'+banner();
-  h+='<div class="section"><h2>განმეორებადი ხარჯები</h2><div class="card">'+(S.recurring||[]).map(function(r){var c=cat(r.cat);return '<button class="row" data-act="editRecur" data-id="'+r.id+'">'+badge(c)+'<span class="grow"><div class="t">'+esc(r.note||c.n)+'</div><div class="sub">ყოველთვიურად · '+r.day+' რიცხვში</div></span><span class="amt num">'+money(r.amt)+'</span></button>'}).join('')+'<button class="row" data-act="newRecur" style="color:var(--accent)">+ დამატება</button></div><div class="foot">ქირა, გამოწერები და სხვა ყოველთვიური ხარჯი ავტომატურად ემატება ხარჯებში.</div></div>';
+  var h='<div class="sub" style="margin:0 0 16px">ბანკის ამონაწერი და მონაცემები. შემოსავალი ჩაწერე ხარჯის ფანჯარაში, კატეგორიაში „შემოსავალი“.</div>'+banner();
   h+='<div class="section"><h2>ბანკის ამონაწერი</h2><div class="card"><div class="stack"><div class="sub">ატვირთე Bank of Georgia-ს ამონაწერი (Excel). ფაილი მხოლოდ შენს ტელეფონში მუშავდება და არსად იგზავნება.</div>'+
     '<label class="btn" style="cursor:pointer">ამონაწერის ატვირთვა<input id="bankfile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="position:absolute;opacity:0;width:0;height:0"></label></div></div></div>';
   h+='<div class="section"><h2>მონაცემები</h2><div class="card"><div class="stack"><div class="sub">მონაცემები ინახება მხოლოდ ამ ბრაუზერში. '+backupAge()+'</div>'+
@@ -596,6 +597,142 @@ function planSummary(inc){
   if(den>0)CATS.forEach(function(c){var v=c.id==='loan'?lm:(+S.budgets[c.id]||0);if(v>0)segs+='<i style="flex:0 0 '+(v/den*100)+'%;background:'+c.c+'"></i>'});
   var over=inc>0&&free<0;
   return '<div class="k">'+(!inc?'დაგეგმილია':over?'ლიმიტები აღემატება შემოსავალს':'გაუნაწილებელია')+'</div><div class="big num'+(over?' neg':'')+'" style="font-size:40px;margin:2px 0 14px">'+money(!inc?tb:Math.abs(free))+'</div><div class="pbar">'+segs+'</div><div class="cap" style="margin-top:10px">'+(inc?'<span class="num">დაგეგმილია '+money(tb)+'</span><span class="num">შემოსავალი '+money(inc)+'</span>':'<span>შემოსავალი ამ თვეში ჯერ არ გაქვს ჩაწერილი</span>')+'</div>';
+}
+/* ---- Mortgage (BOG statement of 20.11.2026) ---- */
+var MORT={rate:0.1175,rem0:98110.26,last:'2026-11-20',loan:127510,eff:13.4,saved:1237.56};
+var SCH=[['2026-12-21',2306.80,1290.21,979.09,37.50],
+['2027-01-20',2306.80,1335.95,935.04,35.81],
+['2027-02-22',2306.80,1253.59,1014.36,38.85],
+['2027-03-22',2306.80,1424.90,849.37,32.53],
+['2027-04-20',2306.80,1407.22,866.40,33.18],
+['2027-05-20',2306.80,1390.32,882.68,33.80],
+['2027-06-21',2306.80,1344.08,927.21,35.51],
+['2027-07-20',2306.80,1447.37,827.73,31.70],
+['2027-08-20',2306.80,1403.10,870.37,33.33],
+['2027-09-20',2342.94,1434.76,875.38,32.80],
+['2027-10-20',2354.90,1438.70,884.99,31.21],
+['2027-11-22',2356.23,1365.60,956.89,33.74],
+['2027-12-20',2353.28,1526.59,798.53,28.16],
+['2028-01-20',2354.57,1456.43,867.55,30.59],
+['2028-02-21',2354.79,1444.54,879.24,31.01],
+['2028-03-20',2352.48,1570.66,755.19,26.63],
+['2028-04-20',2353.67,1505.71,819.08,28.88],
+['2028-05-22',2353.85,1495.97,828.66,29.22],
+['2028-06-20',2352.13,1590.37,735.81,25.95],
+['2028-07-20',2352.29,1581.54,744.50,26.25],
+['2028-08-21',2352.88,1549.06,776.44,27.38],
+['2028-09-20',2351.68,1614.91,711.67,25.10],
+['2028-10-20',2351.37,1632.14,694.73,24.50],
+['2028-11-20',2351.47,1626.58,700.20,24.69],
+['2028-12-20',2350.73,1666.89,660.55,23.29],
+['2029-01-22',2351.60,1619.28,707.37,24.95],
+['2029-02-20',2349.70,1723.15,605.21,21.34],
+['2029-03-20',2349.01,1761.52,567.48,20.01],
+['2029-04-20',2349.78,1719.11,609.19,21.48],
+['2029-05-21',2349.43,1738.05,590.55,20.83],
+['2029-06-20',2348.75,1775.96,553.28,19.51],
+['2029-07-20',2348.40,1794.90,534.65,18.85],
+['2029-08-20',2348.37,1796.55,533.02,18.80],
+['2029-09-20',2348.01,1816.35,513.55,18.11],
+['2029-10-22',2347.94,1820.17,509.79,17.98],
+['2029-11-20',2346.71,1887.52,443.55,15.64],
+['2029-12-20',2346.62,1892.10,439.04,15.48],
+['2030-01-21',2346.78,1883.86,447.15,15.77],
+['2030-02-20',2345.89,1932.36,399.44,14.09],
+['2030-03-20',2345.04,1978.67,353.89,12.48],
+['2030-04-22',2345.79,1937.63,394.26,13.90],
+['2030-05-20',2344.34,2017.65,315.56,11.13],
+['2030-06-20',2344.56,2005.51,327.50,11.55],
+['2030-07-22',2344.34,2017.58,315.63,11.13],
+['2030-08-20',2343.41,2068.46,265.58,9.37],
+['2030-09-20',2343.33,2072.63,261.48,9.22],
+['2030-10-21',2342.92,2095.47,239.02,8.43],
+['2030-11-20',2342.37,2125.66,209.33,7.38],
+['2030-12-20',2341.96,2148.32,187.04,6.60],
+['2031-01-20',2341.64,2165.66,169.99,5.99],
+['2031-02-20',2341.21,2189.52,146.52,5.17],
+['2031-03-20',2340.54,2225.73,110.90,3.91],
+['2031-04-21',2340.38,2234.94,101.85,3.59],
+['2031-05-20',2339.78,2267.68,69.64,2.46],
+['2031-06-20',2339.42,2287.79,49.87,1.76],
+['2031-07-21',2339.24,2313.29,25.07,0.88]];
+var HIS=[['2026-11-20',2181.69,1276.99,866.72,37.98],
+['2026-10-20',2190.16,1330.53,823.62,36.01],
+['2026-09-21',2188.50,1216.52,931.76,40.22],
+['2026-08-20',2205.06,1237.77,927.86,39.43],
+['2026-07-20',2221.99,1328.79,857.13,36.07],
+['2026-06-22',2216.60,1141.55,1032.07,42.98],
+['2026-05-20',2235.89,1235.10,961.26,39.53],
+['2026-04-20',2241.84,1187.07,1013.47,41.30],
+['2026-03-20',2250.18,1283.42,929.01,37.75],
+['2026-02-20',2258.78,1161.73,1054.81,42.24],
+['2026-01-20',2270.53,1223.75,1006.83,39.95],
+['2025-12-22',2264.32,1099.94,1119.86,44.52],
+['2025-11-20',2273.59,1126.00,1104.04,43.55],
+['2025-10-20',2245.33,1228.77,976.80,39.76],
+['2025-09-22',2247.73,1024.95,1175.50,47.28],
+['2025-08-20',2250.46,1130.15,1076.91,43.40],
+['2025-07-21',2303.00,1079.74,1178.00,45.26],
+['2025-06-20',2306.80,1068.67,1192.46,45.67],
+['2025-05-20',2306.80,1177.46,1087.68,41.66],
+['2025-04-22',2306.79,965.15,1292.15,49.49],
+['2025-03-20',2306.80,1157.60,1106.81,42.39],
+['2025-02-20',2306.81,1023.87,1235.62,47.32],
+['2025-01-20',2306.79,1013.36,1245.72,47.71],
+['2024-12-20',2306.80,1044.61,1215.63,46.56],
+['2024-11-20',2306.80,1034.24,1225.62,46.94],
+['2024-10-21',2306.80,602.01,1641.91,62.88],
+['2024-09-11',510.04,0,0,0]];
+function dBetween(a,b){function u(x){return Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10))}return Math.round((u(b)-u(a))/864e5)}
+function fmtD(d){return d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)}
+function yrmo(n){var y=Math.floor(n/12),m=n%12;return (y?y+' წ. ':'')+(m||!y?m+' თვე':'')}
+var RT=(function(){var B=MORT.rem0,p=MORT.last,o=[];SCH.forEach(function(x){o.push(x[3]/(B*dBetween(p,x[0])/365));B-=x[2];p=x[0]});return o})();
+function mortSim(O,dep,fee){
+  var B=MORT.rem0,prev=MORT.last,r={n:0,date:SCH[SCH.length-1][0],int:0,fees:0,first:0,lump:0,extra:0,off:false};
+  for(var i=0;i<SCH.length;i++){
+    var x=SCH[i],it=Math.max(0,B-O)*RT[i]*dBetween(prev,x[0])/365;
+    if(i===0)r.first=x[2]+it+x[4];
+    r.int+=it;r.fees+=x[4];B-=x[2];prev=x[0];r.n=i+1;r.date=x[0];
+    O+=dep;
+    if(i<SCH.length-1&&O>=B*(1+fee/100)){r.off=true;r.lump=B;r.extra=B*fee/100;break}
+  }
+  return r;
+}
+function mO(m){return m.sim>0?m.sim:m.off}
+function mortNext(O){var up=SCH.filter(function(x){return x[0]>todayStr}),nx=up[0]||SCH[SCH.length-1],i=SCH.indexOf(nx),B=MORT.rem0,prev=MORT.last;for(var k=0;k<i;k++){B-=SCH[k][2];prev=SCH[k][0]}
+  var it=Math.max(0,B-O)*RT[i]*dBetween(prev,nx[0])/365;return {d:nx[0],sch:nx[1],pr:nx[2],it:it,fee:nx[4],pay:nx[2]+it+nx[4]}}
+function mortRes(){
+  var m=S.mort,O=mO(m),a=mortSim(O,m.dep,m.fee),nx=mortNext(O);
+  var bi=0,bf=0;SCH.forEach(function(x){bi+=x[3];bf+=x[4]});
+  var ben=(bi-a.int)+(bf-a.fees)-a.extra;
+  var h='<div class="section"><h2>შემდეგი გადახდა · '+fmtD(nx.d).slice(0,5)+(m.sim>0?' · სიმულაცია':'')+'</h2><div class="card"><div style="padding:16px 16px 8px"><div class="num" style="font-size:34px;font-weight:800;letter-spacing:-.02em">'+money(nx.pay)+'</div><div class="sub num">გრაფიკით '+money(nx.sch)+' · '+(nx.sch>=nx.pay?'−':'+')+money(Math.abs(nx.sch-nx.pay))+' offset-ის '+money(O)+'-ით</div></div><div class="row"><span class="grow"><div class="t">ძირი</div></span><span class="amt num">'+money(nx.pr)+'</span></div><div class="row"><span class="grow"><div class="t">პროცენტი</div><div class="sub num">გრაფიკით '+money(nx.sch-nx.pr-nx.fee)+'</div></span><span class="amt num">'+money(nx.it)+'</span></div><div class="row"><span class="grow"><div class="t">დაზღვევა</div></span><span class="amt num">'+money(nx.fee)+'</span></div></div></div>'+'<div class="section"><h2>პროგნოზი</h2><div class="card"><div style="padding:16px 16px 6px"><div class="sub">სესხს დაფარავ</div><div class="num" style="font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0 4px">'+mLabel(a.date.slice(0,7))+'</div><div class="sub num">'+yrmo(a.n)+(a.n<SCH.length?' · გრაფიკზე '+yrmo(SCH.length)+', ანუ '+yrmo(SCH.length-a.n)+'-ით ადრე':' · ამ ტემპით გრაფიკზე ადრე ვერ დაიფარება')+'</div></div>';
+  h+='<div class="row"><span class="grow"><div class="t">სულ პროცენტი (offset-ით)</div><div class="sub num">გრაფიკით '+money(bi)+'</div></span><span class="amt num">'+money(a.int)+'</span></div>';
+  if(a.off)h+='<div class="row"><span class="grow"><div class="t">ერთიანი დაფარვა</div><div class="sub num">+ '+m.fee+'% საკომისიო '+money(a.extra)+'</div></span><span class="amt num">'+money(a.lump)+'</span></div>';
+  h+='<div class="row"><span class="grow"><div class="t">წმინდა დანაზოგი</div><div class="sub num">პროცენტი + დაზღვევა − საკომისიო</div></span><span class="amt num" style="color:var(--good)">'+money(ben)+'</span></div></div></div>';
+  var deps=[0,500,1000,1500,2000];if(deps.indexOf(m.dep)<0){deps.push(m.dep);deps.sort(function(p,q){return p-q})}
+  h+='<div class="section"><h2>თვიური შენატანის მიხედვით</h2><div class="card">';
+  deps.forEach(function(d){var s=mortSim(O,d,m.fee);h+='<div class="row"><span class="grow"><div class="t">'+(d?'+'+money(d)+' თვეში':'მხოლოდ '+money(O))+(d===m.dep?' · შენი გეგმა':'')+'</div><div class="sub num">'+mLabel(s.date.slice(0,7))+' · '+yrmo(s.n)+'</div></span><span class="amt num">'+money(s.int)+'</span></div>'});
+  h+='</div></div><div class="sub" style="margin:-8px 4px 18px">ვარაუდები: შენატანი ემატება ყოველი გადახდის დღეს, პროცენტი = (ძირი − offset) × განაკვეთი × დღეები/365, სადაც განაკვეთი გრაფიკიდანაა გამოყვანილი (11.75%, ხოლო 2027 სექტემბრიდან გრაფიკში ≈12.76%), დაზღვევა 0.45% სრულ ძირზე, გადახდები გრაფიკის მიხედვით. ერთიანი დაფარვა მაშინ, როცა offset ≥ ნარჩენი ძირი + საკომისიო. მარჯვნივ პროცენტის ჯამია.</div>';
+  return h;
+}
+function vMort(){
+  S.mort=S.mort||{off:12000,dep:1000,fee:2};var m=S.mort;
+  var paid=0,pp=0,pi=0,pf=0;HIS.forEach(function(x){paid+=x[1];pp+=x[2];pi+=x[3];pf+=x[4]});
+  var up=SCH.filter(function(x){return x[0]>todayStr}),left=up.length,nx=up[0]||SCH[SCH.length-1];
+  var O=mO(m),est=mortNext(O).pay;
+  var h=banner();
+  h+='<div class="section"><div class="card"><div class="hero" style="padding:16px 16px 14px"><div class="k">დარჩა გადასახდელი</div><div class="big num" style="font-size:40px;margin:2px 0 4px">'+yrmo(left)+'</div><div class="sub">დასრულება '+fmtD(SCH[SCH.length-1][0])+' · ნარჩენი ძირი '+money(MORT.rem0)+'</div><div class="track" style="margin-top:12px"><i style="width:'+(pp/MORT.loan*100)+'%"></i></div><div class="cap" style="margin-top:8px"><span class="num">დაფარულია ძირი '+money(pp)+'</span><span class="num">სულ '+money(MORT.loan)+'</span></div></div>'+
+   '<div class="stats"><div><b class="num" id="m_next">'+money(est)+'</b><span>შემდეგი გადახდა · '+fmtD(nx[0]).slice(0,5)+'</span></div><div><b class="num">'+(MORT.rate*100)+'%</b><span>განაკვეთი ახლა</span></div><div><b class="num">'+money(MORT.saved)+'</b><span>offset-ით დაზოგილი</span></div></div></div></div>';
+  h+='<div class="section"><h2>Offset ანგარიში</h2><div class="card">'+
+   '<label class="plrow" for="m_off"><span class="grow">ნაშთი ახლა</span><span class="pin"><input id="m_off" inputmode="decimal" value="'+m.off+'"><span class="unit">₾</span></span></label>'+
+   '<label class="plrow" for="m_sim"><span class="grow">სიმულაცია: სცადე სხვა ნაშთი<div class="sub">ცარიელი = რეალური ნაშთი</div></span><span class="pin"><input id="m_sim" inputmode="decimal" placeholder="მაგ. 20000" value="'+(m.sim||'')+'"><span class="unit">₾</span></span></label>'+
+   '<label class="plrow" for="m_dep"><span class="grow">ყოველთვიური შეტანა</span><span class="pin"><input id="m_dep" inputmode="decimal" value="'+m.dep+'"><span class="unit">₾</span></span></label>'+
+   '<label class="plrow" for="m_fee"><span class="grow">წინსწრებითი დაფარვის საკომისიო</span><span class="pin"><input id="m_fee" inputmode="decimal" value="'+m.fee+'"><span class="unit">%</span></span></label></div></div>';
+  h+='<div id="mortres">'+mortRes()+'</div>';
+  h+='<div class="section"><h2>გადახდები</h2><div class="card"><div class="stack"><div class="sub num">გადახდილია სულ '+money(paid)+': ძირი '+money(pp)+', პროცენტი '+money(pi)+', დაზღვევა '+money(pf)+'</div></div>'+
+   '<details><summary>ისტორია ('+HIS.length+')</summary>'+HIS.map(function(x){return '<div class="row"><span class="grow"><div class="t">'+fmtD(x[0])+'</div><div class="sub num">'+(x[2]?'ძირი '+money(x[2])+' · პროცენტი '+money(x[3])+' · დაზღვევა '+money(x[4]):'საწყისი საკომისიო')+'</div></span><span class="amt num">'+money(x[1])+'</span></div>'}).join('')+'</details>'+
+   '<details><summary>მომავალი გრაფიკი ('+SCH.length+')</summary>'+SCH.map(function(x){return '<div class="row"><span class="grow"><div class="t">'+fmtD(x[0])+'</div><div class="sub num">ძირი '+money(x[2])+' · პროცენტი '+money(x[3])+' · დაზღვევა '+money(x[4])+'</div></span><span class="amt num">'+money(x[1])+'</span></div>'}).join('')+'</details></div></div>';
+  return h;
 }
 function loanById(id){return (S.loans||[]).filter(function(x){return x.id===id})[0]}
 function loanStats(l){
@@ -673,7 +810,7 @@ function readLs(){
   else if(s.kind==='repay'&&b){s.amt=b.value;s.date=document.getElementById('r_date').value||s.date}
 }
 function render(){
-  var v=ui.tab==='days'?vDays():ui.tab==='sum'?vSum():ui.tab==='loans'?vLoans():vPlan();
+  var v=ui.tab==='days'?vDays():ui.tab==='sum'?vSum():ui.tab==='loans'?vLoans():ui.tab==='mort'?vMort():vPlan();
   var app=document.getElementById('app');
   app.innerHTML=v;app.className='';
   if(ui.tab==='days'&&(ui.q||'').trim()){var mn0=app.querySelector('.monthpill');if(mn0)mn0.hidden=true}
@@ -690,11 +827,11 @@ function render(){
     else if(csi>=0)chs.scrollLeft=Math.max(0,csi*cst+cst/2-chs.clientWidth/2);
     else chs.scrollLeft=chs.scrollWidth;
   }
-  if(lastTab!==ui.tab)document.getElementById('tabs').innerHTML=TABS.map(function(t){
+  if(lastTab!==ui.tab)document.getElementById('tabs').innerHTML=TABS.filter(function(t){return !t.hide}).map(function(t){
     return '<button class="tab" role="tab" aria-selected="'+(ui.tab===t.id)+'" data-tab="'+t.id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+t.i+'</svg>'+t.n+'</button>';
   }).join('');
   lastTab=ui.tab;
-  document.getElementById('fab').hidden=ui.tab==='plan'||ui.tab==='loans';
+  document.getElementById('fab').hidden=ui.tab==='plan'||ui.tab==='loans'||ui.tab==='mort';
   var m=document.getElementById('modal');
   m.innerHTML=ui.sheet?sheetHtml():(ui.ls?lsHtml():'');
   if(ui.sheet)ui.sheet.fresh=false;
@@ -838,7 +975,7 @@ function doImport(text){
 function toast(t){ui.toast=t;render();setTimeout(function(){ui.toast=null;var b=document.getElementById('toastbox');if(b)b.remove()},1800)}
 function num(v){return parseFloat(String(v).replace(/\s/g,'').replace(',','.'))}
 
-document.addEventListener('input',function(ev){var id=ev.target.id;if(id==='inc_q'){ui.incQ=ev.target.value;var sp=ev.target.selectionStart,sy=window.scrollY;render();window.scrollTo(0,sy);var nq=document.getElementById('inc_q');if(nq){nq.focus();try{nq.setSelectionRange(sp,sp)}catch(x){}}return}if(id==='f_amt'||id==='f_back'){var n=document.getElementById('f_net');if(n)n.textContent=netHint(document.getElementById('f_amt').value,(document.getElementById('f_back')||{}).value)}});
+document.addEventListener('input',function(ev){var id=ev.target.id;if(id==='m_off'||id==='m_dep'||id==='m_fee'||id==='m_sim'){var mv=Math.max(0,num(ev.target.value)||0);S.mort=S.mort||{off:12000,dep:1000,fee:2};S.mort[id==='m_off'?'off':id==='m_dep'?'dep':id==='m_sim'?'sim':'fee']=mv;save();var mr=document.getElementById('mortres');if(mr)mr.innerHTML=mortRes();var mn=document.getElementById('m_next');if(mn)mn.textContent=money(mortNext(mO(S.mort)).pay);return}if(id==='inc_q'){ui.incQ=ev.target.value;var sp=ev.target.selectionStart,sy=window.scrollY;render();window.scrollTo(0,sy);var nq=document.getElementById('inc_q');if(nq){nq.focus();try{nq.setSelectionRange(sp,sp)}catch(x){}}return}if(id==='f_amt'||id==='f_back'){var n=document.getElementById('f_net');if(n)n.textContent=netHint(document.getElementById('f_amt').value,(document.getElementById('f_back')||{}).value)}});
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-act],[data-tab]');if(!t)return;
   if(t.dataset.tab){if(ui.tab!==t.dataset.tab){ui.anim='tab';ui.chartScroll=undefined}ui.tab=t.dataset.tab;ui.confirmClear=false;render();window.scrollTo(0,0);return}
