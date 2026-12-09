@@ -260,6 +260,10 @@ details>summary{padding:14px 16px;font-weight:600;cursor:pointer;border-top:.5px
 .titlerow:has(.dots)>.titlegroup{justify-self:end;margin-left:0}
 @keyframes chippop{from{opacity:0;transform:translateY(10px) scale(.88)}to{opacity:1;transform:none}}
 .xp.open .chip{animation:chippop .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.xp.open .stats>div{animation:chippop .38s cubic-bezier(.2,.8,.2,1) both}
+.xp.open .stats>div:nth-child(2){animation-delay:70ms}
+.xp.open .stats>div:nth-child(3){animation-delay:140ms}
+#off_more .plrow:first-child::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -783,14 +787,16 @@ function vMort(){
   var paid=0,pp=0,pi=0,pf=0;HIS.forEach(function(x){paid+=x[1];pp+=x[2];pi+=x[3];pf+=x[4]});
   var up=SCH.filter(function(x){return x[0]>todayStr}),left=up.length,nx=up[0]||SCH[SCH.length-1];
   var O=mO(m),est=mortNext(O).pay;
+  var mop=!!ui.mortOpen,oop=!!ui.offOpen;
   var h=banner();
-  h+='<div class="section"><div class="card"><div class="hero" style="padding:16px 16px 14px"><div class="k" style="display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>დარჩენილი</div><div class="big num" style="font-size:40px;margin:2px 0 4px">'+yrmo(left)+'</div><div class="sub">დასრულება '+fmtD(SCH[SCH.length-1][0])+' · ნარჩენი ძირი '+money(MORT.rem0)+'</div><div class="track" style="margin-top:12px"><i style="width:'+(pp/MORT.loan*100)+'%"></i></div><div class="cap" style="margin-top:8px"><span class="num">დაფარულია ძირი '+money(pp)+'</span><span class="num">სულ '+money(MORT.loan)+'</span></div></div>'+
-   '<div class="stats"><div><b class="num" id="m_next">'+money(est)+'</b><span>შემდეგი გადახდა · '+fmtD(nx[0]).slice(0,5)+'</span></div><div><b class="num">'+(MORT.rate*100)+'%</b><span>განაკვეთი ახლა</span></div><div><b class="num">'+money(MORT.saved)+'</b><span>offset-ით დაზოგილი</span></div></div></div></div>';
+  h+='<div class="section"><div class="card"><div class="hero" data-act="morttoggle" style="padding:16px 16px 14px;cursor:pointer"><div class="k" style="display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>დარჩენილი '+chev(mop,'mort_chev')+'</div><div class="big num" style="font-size:40px;margin:2px 0 4px">'+yrmo(left)+'</div><div class="sub">დასრულება '+fmtD(SCH[SCH.length-1][0])+' · ნარჩენი ძირი '+money(MORT.rem0)+'</div><div class="track" style="margin-top:12px"><i style="width:'+(pp/MORT.loan*100)+'%"></i></div><div class="cap" style="margin-top:8px"><span class="num">დაფარულია ძირი '+money(pp)+'</span><span class="num">სულ '+money(MORT.loan)+'</span></div></div>'+
+   '<div class="xp'+(mop?' open':'')+'" id="mort_stats"><div><div class="stats"><div><b class="num" id="m_next">'+money(est)+'</b><span>შემდეგი გადახდა · '+fmtD(nx[0]).slice(0,5)+'</span></div><div><b class="num">'+(MORT.rate*100)+'%</b><span>განაკვეთი ახლა</span></div><div><b class="num">'+money(MORT.saved)+'</b><span>offset-ით დაზოგილი</span></div></div></div></div></div></div>';
   h+='<div class="section"><h2>Offset ანგარიში</h2><div class="card">'+
-   '<label class="plrow" for="m_off"><span class="grow">ნაშთი ახლა</span><span class="pin"><input id="m_off" inputmode="decimal" value="'+m.off+'"><span class="unit">₾</span></span></label>'+
+   '<div class="plrow" data-act="offtoggle" style="cursor:pointer"><span class="grow">ნაშთი ახლა '+chev(oop,'off_chev')+'</span><span class="pin"><input id="m_off" inputmode="decimal" value="'+m.off+'"><span class="unit">₾</span></span></div>'+
+   '<div class="xp'+(oop?' open':'')+'" id="off_more"><div>'+
    '<label class="plrow" for="m_sim"><span class="grow">სიმულაცია: სცადე სხვა ნაშთი<div class="sub">ცარიელი = რეალური ნაშთი</div></span><span class="pin"><input id="m_sim" inputmode="decimal" placeholder="მაგ. 20000" value="'+(m.sim||'')+'"><span class="unit">₾</span></span></label>'+
    '<label class="plrow" for="m_dep"><span class="grow">ყოველთვიური შეტანა</span><span class="pin"><input id="m_dep" inputmode="decimal" value="'+m.dep+'"><span class="unit">₾</span></span></label>'+
-   '<label class="plrow" for="m_fee"><span class="grow">წინსწრებითი დაფარვის საკომისიო</span><span class="pin"><input id="m_fee" inputmode="decimal" value="'+m.fee+'"><span class="unit">%</span></span></label></div></div>';
+   '<label class="plrow" for="m_fee"><span class="grow">წინსწრებითი დაფარვის საკომისიო</span><span class="pin"><input id="m_fee" inputmode="decimal" value="'+m.fee+'"><span class="unit">%</span></span></label></div></div></div></div>';
   h+='<div id="mortres">'+mortRes()+'</div>';
   h+='<div class="section"><h2>გადახდები</h2><div class="card"><div class="stack"><div class="sub num">გადახდილია სულ '+money(paid)+': ძირი '+money(pp)+', პროცენტი '+money(pi)+', დაზღვევა '+money(pf)+'</div></div>'+
    '<details><summary>ისტორია ('+HIS.length+')</summary>'+HIS.map(function(x){return '<div class="row"><span class="grow"><div class="t">'+fmtD(x[0])+'</div><div class="sub num">'+(x[2]?'ძირი '+money(x[2])+' · პროცენტი '+money(x[3])+' · დაზღვევა '+money(x[4]):'საწყისი საკომისიო')+'</div></span><span class="amt num">'+money(x[1])+'</span></div>'}).join('')+'</details>'+
@@ -1071,6 +1077,8 @@ document.addEventListener('click',function(ev){
     var bm=(blast||todayStr).slice(0,7);ui.month=bm<=curMonth?bm:curMonth;
     ui.ls=null;ui.tab='days';ui.anim='tab';save();render();toast('დაემატა '+bsel.length+' ჩანაწერი');
   }
+  else if(a==='morttoggle'){ui.mortOpen=!ui.mortOpen;var ms=document.getElementById('mort_stats');if(ms)ms.classList.toggle('open',ui.mortOpen);var mch=document.getElementById('mort_chev');if(mch)mch.style.transform='rotate('+(ui.mortOpen?180:0)+'deg)'}
+  else if(a==='offtoggle'){if(ev.target.closest('.pin'))return;ui.offOpen=!ui.offOpen;var om=document.getElementById('off_more');if(om)om.classList.toggle('open',ui.offOpen);var och=document.getElementById('off_chev');if(och)och.style.transform='rotate('+(ui.offOpen?180:0)+'deg)'}
   else if(a==='addsal'){var sad=0;SAL.forEach(function(r){var sid='sal-'+r[0];if(S.expenses.some(function(e){return e.id===sid}))return;S.expenses.push({id:sid,amt:r[1],cat:'income',note:SALN,date:r[0]+'-01',type:'in'});sad++});save();render();toast('დაემატა '+sad+' ხელფასი')}
   else if(a==='mcat'){ui.mOpen=ui.mOpen===t.dataset.k?null:t.dataset.k;var msy=window.scrollY;render();window.scrollTo(0,msy)}
   else if(a==='togglesearch'){
