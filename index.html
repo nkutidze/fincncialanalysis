@@ -258,6 +258,8 @@ details>summary{padding:14px 16px;font-weight:600;cursor:pointer;border-top:.5px
 .titlerow:has(.dots) .dots{margin:0;padding:0}
 .titlerow:has(.dots)>.iconbtn{justify-self:start}
 .titlerow:has(.dots)>.titlegroup{justify-self:end;margin-left:0}
+@keyframes chippop{from{opacity:0;transform:translateY(10px) scale(.88)}to{opacity:1;transform:none}}
+.xp.open .chip{animation:chippop .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -537,10 +539,11 @@ function incomeHtml(){
   var kept=totalCur>0?Math.round((totalCur-spent)/totalCur*100):null;
   var entries=mi.filter(incMatch).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
   var qa=!!(ui.incQ||'').trim();
-  var chips='<button class="chip" data-act="incsrc" data-i="-1" aria-pressed="'+(!qa&&ui.incSrc==='ALL')+'">ყველა</button>'+
-    keys.map(function(k,i){return '<button class="chip" data-act="incsrc" data-i="'+i+'" aria-pressed="'+(!qa&&ui.incSrc===k)+'"><span class="qt">'+esc(k)+'</span></button>'}).join('');
-  var h='<div class="quick" style="padding:0 0 14px;margin:0">'+chips+'</div>';
-  h+='<div class="section"><div class="card"><div class="hero"><div class="k">შემოსავალი'+(qa?' · „'+esc((ui.incQ||'').trim())+'“':'')+' · '+mLabel(ui.month)+'</div><div class="big num" style="color:var(--good)" data-count="'+cur+'">'+money(cur)+'</div>'+
+  var chips='<button class="chip" style="--i:0" data-act="incsrc" data-i="-1" aria-pressed="'+(!qa&&ui.incSrc==='ALL')+'">ყველა</button>'+
+    keys.map(function(k,i){return '<button class="chip" style="--i:'+(i+1)+'" data-act="incsrc" data-i="'+i+'" aria-pressed="'+(!qa&&ui.incSrc===k)+'"><span class="qt">'+esc(k)+'</span></button>'}).join('');
+  var iop=!!ui.incOpen;
+  var h='<div class="xp'+(iop?' open':'')+'" id="inc_chips"><div><div class="quick" style="padding:0 0 14px;margin:0">'+chips+'</div></div></div>';
+  h+='<div class="section"><div class="card"><div class="hero" data-act="inctoggle" style="cursor:pointer"><div class="k">შემოსავალი'+(qa?' · „'+esc((ui.incQ||'').trim())+'“':'')+' · '+mLabel(ui.month)+' '+chev(iop,'inc_chev')+'</div><div class="big num" style="color:var(--good)" data-count="'+cur+'">'+money(cur)+'</div>'+
     '<div class="sub">'+(prev>0?'წინა თვესთან '+(dlt>0?'+':dlt<0?'−':'')+money(Math.abs(dlt)):'წინა თვეში ამ წყაროდან შემოსავალი არ არის')+'</div></div>'+
     '</div></div>';
   h+='<div class="section"><div class="card" style="padding:12px 0 8px">'+barChart(vals,'var(--good)')+'</div></div>';
@@ -1073,7 +1076,8 @@ document.addEventListener('click',function(ev){
   }
   else if(a==='sumview'){if((ui.sumView||'out')!==t.dataset.v){ui.sumView=t.dataset.v;ui.chartScroll=undefined;render()}}
   else if(a==='pickmonth'){if(t.dataset.m!==ui.month){var pcs=document.querySelector('.chartscroll');ui.chartScroll=pcs?pcs.scrollLeft:undefined;ui.month=t.dataset.m;render()}}
-  else if(a==='incsrc'){var iks=incKeys(),ii=+t.dataset.i;ui.incQ='';ui.incSrc=ii<0?'ALL':iks[ii];var ics=document.querySelector('.chartscroll');ui.chartScroll=ics?ics.scrollLeft:undefined;render()}
+  else if(a==='inctoggle'){ui.incOpen=!ui.incOpen;var ic=document.getElementById('inc_chips');if(ic)ic.classList.toggle('open',ui.incOpen);var ich=document.getElementById('inc_chev');if(ich)ich.style.transform='rotate('+(ui.incOpen?180:0)+'deg)'}
+  else if(a==='incsrc'){var iks=incKeys(),ii=+t.dataset.i;ui.incQ='';ui.incSrc=ii<0?'ALL':iks[ii];var ics=document.querySelector('.chartscroll');ui.chartScroll=ics?ics.scrollLeft:undefined;ui.incOpen=false;var ic2=document.getElementById('inc_chips');if(ic2)ic2.classList.remove('open');setTimeout(render,280)}
   else if(a==='dailytoggle'){ui.dailyOpen=!ui.dailyOpen;var dx=document.getElementById('dc_info');if(dx)dx.classList.toggle('open',ui.dailyOpen);var dv=document.getElementById('dc_chev');if(dv)dv.style.transform='rotate('+(ui.dailyOpen?180:0)+'deg)';var dt=document.getElementById('dc_today');if(dt)dt.classList.toggle('open',ui.dailyOpen)}
   else if(a==='monthtoggle'){ui.monthOpen=!ui.monthOpen;var ml=document.getElementById('mlist');if(ml)ml.classList.toggle('open',ui.monthOpen);var mc=document.getElementById('m_chev');if(mc)mc.style.transform='rotate('+(ui.monthOpen?180:0)+'deg)';t.setAttribute('aria-expanded',String(!!ui.monthOpen))}
   else if(a==='dailyfilter'){ui.dailyFilter=!ui.dailyFilter;var dy=document.getElementById('dc_cats');if(dy)dy.classList.toggle('open',ui.dailyFilter);t.setAttribute('aria-pressed',String(!!ui.dailyFilter))}
