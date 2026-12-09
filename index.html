@@ -641,8 +641,12 @@ function vSum(){
   return h+'</div></div>';
 }
 
+var SAL=[['2023-04',1846.38],['2023-05',2060.09],['2023-06',1766.71],['2023-07',1322.57],['2023-08',1608.49],['2023-09',1921.25],['2023-10',1324.77],['2023-11',1442.56],['2023-12',1936.48],['2024-01',1505.30],['2024-02',2013.48],['2024-03',2083.18],['2024-04',1813.67],['2024-05',1921.19],['2024-06',2037.34],['2024-07',1716.95],['2024-08',1324.95],['2024-09',1443.80],['2024-10',1229.77]],SALN='შპს ევოლუშენ ჯორჯია';
+function salHave(){return SAL.filter(function(r){return S.expenses.some(function(e){return e.id==='sal-'+r[0]})}).length}
 function vPlan(){
   var h='<div class="sub" style="margin:0 0 16px">ბანკის ამონაწერი და მონაცემები. შემოსავალი ჩაწერე ხარჯის ფანჯარაში, კატეგორიაში „შემოსავალი“.</div>'+banner();
+  var sh=salHave(),st=0;SAL.forEach(function(r){st+=r[1]});
+  h+='<div class="section"><h2>ხელფასების ისტორია</h2><div class="card"><div class="row" style="cursor:default"><span class="grow"><div class="t">'+SALN+'</div><div class="sub num">'+SAL.length+' თვე · 2023 აპრ – 2024 ოქტ · სულ '+money(st)+'</div></span><button class="btn" data-act="addsal" style="width:auto;padding:0 16px"'+(sh===SAL.length?' disabled':'')+'>'+(sh===SAL.length?'დამატებულია':'დამატება')+'</button></div></div></div>';
   h+='<div class="section"><h2>ბანკის ამონაწერი</h2><div class="card"><div class="stack"><div class="sub">ატვირთე Bank of Georgia-ს ამონაწერი (Excel). ფაილი მხოლოდ შენს ტელეფონში მუშავდება და არსად იგზავნება.</div>'+
     '<label class="btn" style="cursor:pointer">ამონაწერის ატვირთვა<input id="bankfile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="position:absolute;opacity:0;width:0;height:0"></label></div></div></div>';
   h+='<div class="section"><h2>მონაცემები</h2><div class="card"><div class="stack"><div class="sub">მონაცემები ინახება მხოლოდ ამ ბრაუზერში. '+backupAge()+'</div>'+
@@ -1067,6 +1071,7 @@ document.addEventListener('click',function(ev){
     var bm=(blast||todayStr).slice(0,7);ui.month=bm<=curMonth?bm:curMonth;
     ui.ls=null;ui.tab='days';ui.anim='tab';save();render();toast('დაემატა '+bsel.length+' ჩანაწერი');
   }
+  else if(a==='addsal'){var sad=0;SAL.forEach(function(r){var sid='sal-'+r[0];if(S.expenses.some(function(e){return e.id===sid}))return;S.expenses.push({id:sid,amt:r[1],cat:'income',note:SALN,date:r[0]+'-01',type:'in'});sad++});save();render();toast('დაემატა '+sad+' ხელფასი')}
   else if(a==='mcat'){ui.mOpen=ui.mOpen===t.dataset.k?null:t.dataset.k;var msy=window.scrollY;render();window.scrollTo(0,msy)}
   else if(a==='togglesearch'){
     if(ui.searchOpen||(ui.q||'').trim()){ui.searchOpen=false;ui.q=''}
